@@ -9,8 +9,6 @@ import { Helmet } from '@unhead/react/helmet';
 import ImmutablePropTypes from 'react-immutable-proptypes';
 import { connect } from 'react-redux';
 
-import { domain } from 'mastodon/initial_state';
-
 import { injectIntl } from '@/mastodon/components/intl';
 import { fetchServer, fetchExtendedDescription, fetchDomainBlocks  } from 'mastodon/actions/server';
 import { Account } from 'mastodon/components/account';
@@ -88,7 +86,7 @@ class About extends PureComponent {
 
     return (
       <Column bindToDocument={!multiColumn} label={intl.formatMessage(messages.title)}>
-        <ColumnHeader title={domain} />
+        <ColumnHeader title={server.item?.title} />
         <div
           className={classNames('scrollable about', classes.redesignOverrides)}
           id={getColumnSkipLinkId(1)}
