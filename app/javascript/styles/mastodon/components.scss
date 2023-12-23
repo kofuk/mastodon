@@ -7814,3 +7814,12 @@ noscript {
 .lists-scrollable {
   min-height: 50vh;
 }
+
+.reply-indicator__content .emojione,
+.status__content .emojione {
+  width: auto;
+}
+
+.detailed-status .status__content .emojione {
+  width: auto;
+}
