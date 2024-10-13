@@ -1,0 +1,62 @@
+name: Build Production Image
+on:
+  push:
+    tags:
+      - 'v*-kofuk.[0-9]+' # like v4.3.0-kofuk.1
+
+jobs:
+  build-web-image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract metadata
+        id: metadata
+        run: |
+          echo "tag_name=${TAG_NAME##refs/tags/v}" >> "${GITHUB_OUTPUT}"
+          upstream_tag=${TAG_NAME#refs/tags/}
+          upstream_tag=${upstream_tag%-kofuk.*}
+          echo "base_image=ghcr.io/mastodon/mastodon:${upstream_tag}" >> "${GITHUB_OUTPUT}"
+        env:
+          TAG_NAME: ${{ github.ref }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          build-args: |
+            MASTODON_BASE_IMAGE=${{ steps.metadata.outputs.base_image }}
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ steps.metadata.outputs.tag_name }}
+
+  build-streaming-image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract metadata
+        id: metadata
+        run: |
+          echo "tag_name=${TAG_NAME##refs/tags/v}" >> "${GITHUB_OUTPUT}"
+        env:
+          TAG_NAME: ${{ github.ref }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: streaming/Dockerfile
+          push: true
+          tags: ghcr.io/${{ github.repository }}-streaming:${{ steps.metadata.outputs.tag_name }}
